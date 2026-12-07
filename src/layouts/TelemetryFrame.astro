@@ -97,39 +97,34 @@ const secondaryUtilityNav = [
       </div>
     </div>
 
-    <!-- Sticky Dual-Cluster Command Header (Always Exposes 首页总览) -->
+    <!-- Sticky Centered Command Header (Always Exposes 首页总览) -->
     <header class="sticky top-0 z-40 border-b border-[#2E3646] bg-[#12151B]/95 backdrop-blur">
-      <div class="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <a
-            href="/"
-            class="inline-flex shrink-0 items-center gap-2 rounded-sm border border-[#434F66] bg-[#1A1E27] px-3 py-1.5 text-sm font-extrabold tracking-tight text-[#E8EDF5] whitespace-nowrap hover:border-[#7DC855]"
-          >
-            <span class="inline-block h-2.5 w-2.5 rounded-xs bg-[#7DC855]" aria-hidden="true"></span>
-            <span class="whitespace-nowrap">{telemetrySite.site_name}</span>
-          </a>
+      <div class="mx-auto flex max-w-[1380px] flex-wrap items-center justify-center gap-2 px-4 py-3 sm:px-6">
+        <a
+          href="/"
+          class="inline-flex shrink-0 items-center gap-2 rounded-sm border border-[#434F66] bg-[#1A1E27] px-3 py-1.5 text-sm font-extrabold tracking-tight text-[#E8EDF5] whitespace-nowrap hover:border-[#7DC855]"
+        >
+          <span class="inline-block h-2.5 w-2.5 rounded-xs bg-[#7DC855]" aria-hidden="true"></span>
+          <span class="whitespace-nowrap">{telemetrySite.site_name}</span>
+        </a>
 
-          <nav aria-label="核心功能导航" class="flex flex-wrap items-center gap-1.5">
-            {primaryCommandNav.map((item) => {
-              const isHome = item.href === '/';
-              const active = isHome ? canonicalPath === '/' : canonicalPath.startsWith(item.href);
-              return (
-                <a
-                  href={item.href}
-                  class={`inline-flex shrink-0 items-center rounded-sm px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
-                    active
-                      ? 'bg-[#7DC855] text-[#0D150A]'
-                      : 'border border-[#2E3646] bg-[#1A1E27] text-[#B6C0D1] hover:border-[#7DC855] hover:text-[#E8EDF5]'
-                  }`}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
-          </nav>
-        </div>
-
-        <nav aria-label="资料库与工具导航" class="flex flex-wrap items-center gap-1.5">
+        <nav aria-label="全站主导航" class="flex flex-wrap items-center justify-center gap-1.5">
+          {primaryCommandNav.map((item) => {
+            const isHome = item.href === '/';
+            const active = isHome ? canonicalPath === '/' : canonicalPath.startsWith(item.href);
+            return (
+              <a
+                href={item.href}
+                class={`inline-flex shrink-0 items-center rounded-sm px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                  active
+                    ? 'bg-[#7DC855] text-[#0D150A]'
+                    : 'border border-[#2E3646] bg-[#1A1E27] text-[#B6C0D1] hover:border-[#7DC855] hover:text-[#E8EDF5]'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
           {secondaryUtilityNav.map((item) => {
             const active = canonicalPath.startsWith(item.href);
             return (
