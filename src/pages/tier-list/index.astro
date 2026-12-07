@@ -1,0 +1,95 @@
+---
+import NeutralityStrip from '../../components/NeutralityStrip.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import TelemetryFrame from '../../layouts/TelemetryFrame.astro';
+import { telemetrySite } from '../../lib/catalog-store.ts';
+import { formatCny } from '../../lib/format-helpers.ts';
+import { scoredProviders } from '../../lib/scoring-kernel.ts';
+
+const steady = scoredProviders.filter((p) => p.tierKey === 'steady');
+const watch = scoredProviders.filter((p) => p.tierKey === 'watch');
+const verify = scoredProviders.filter((p) => p.tierKey === 'verify');
+
+const groups = [
+  {
+    title: '第一梯队 · 稳健基准组',
+    badgeClass: 'bg-[#1A2917] text-[#7DC855]',
+    borderClass: 'border-l-[#7DC855]',
+    note: '依托 IEPL 跨境专线与现代协议栈，跨周期连续交付稳定，优先推荐作为主力订阅。',
+    items: steady,
+  },
+  {
+    title: '第二梯队 · 场景备选组',
+    badgeClass: 'bg-[#2C2418] text-[#E9A854]',
+    borderClass: 'border-l-[#E9A854]',
+    note: '具备细分价位或专线+BGP 多线特色，适合作为副线灾备或轻预算周期订阅。',
+    items: watch,
+  },
+  {
+    title: '第三梯队 · 按需核验组',
+    badgeClass: 'bg-[#2D1B1E] text-[#EE7878]',
+    borderClass: 'border-l-[#EE7878]',
+    note: '建议先以最低月付或流量包实测本地晚高峰连通表现，确认符合预期后再长期续费。',
+    items: verify,
+  },
+];
+
+const title = `2027 稳定机场推荐三梯队分级榜：靠谱老牌与备用梯子精选 — ${telemetrySite.site_name}`;
+const description = `将 ${scoredProviders.length} 家在售梯子 VPN 与机场划分第一梯队稳定专线、第二梯队场景备选与第三梯队轻量优选，助力 2027 稳健选型。`;
+---
+
+<TelemetryFrame
+  title={title}
+  description={description}
+  canonicalPath="/tier-list/"
+  breadcrumbs={[{ label: '首页总览', href: '/' }, { label: '稳健梯队' }]}
+>
+  <section class="rounded-sm border border-[#2E3646] border-l-4 border-l-[#7DC855] bg-[#1A1E27] p-6">
+    <h1 class="text-2xl font-extrabold text-[#E8EDF5] sm:text-3xl">
+      2027 稳定与靠谱机场三梯队推荐榜
+    </h1>
+    <p class="mt-2 text-sm text-[#B6C0D1]">
+      按传输链路、协议栈完备度、运营年限与资费透明度自动划归三组风险梯队。
+    </p>
+  </section>
+
+  <div class="space-y-6">
+    {groups.map((grp) => (
+      <section class={`rounded-sm border border-[#2E3646] border-l-4 ${grp.borderClass} bg-[#1A1E27] p-5 sm:p-6 space-y-4`}>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-[#E8EDF5]">{grp.title}</h2>
+            <p class="mt-0.5 text-xs text-[#8592A8]">{grp.note}</p>
+          </div>
+          <span class={`rounded-sm px-2.5 py-1 font-mono text-xs font-bold whitespace-nowrap ${grp.badgeClass}`}>
+            {grp.items.length} 家
+          </span>
+        </div>
+
+        <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {grp.items.map((item) => (
+            <div class="flex flex-col justify-between rounded-sm border border-[#2E3646] bg-[#222834] p-4 space-y-2.5">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <a href={`/reviews/${item.provider.slug}/`} class="font-bold text-[#E8EDF5] hover:text-[#7DC855]">
+                    #{item.effectiveRank} {item.provider.name}
+                  </a>
+                  <span class="font-mono text-xs text-[#7DC855] whitespace-nowrap">{item.scoreTotal} 分</span>
+                </div>
+                <div class="mt-1 font-mono text-xs text-[#8592A8]">
+                  {item.lineLabel} · 月付 {formatCny(item.effectiveMonthlyPrice)}
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 border-t border-[#2E3646] pt-2.5">
+                <a href={`/reviews/${item.provider.slug}/`} class="text-xs text-[#7CA7F8] hover:underline whitespace-nowrap">档案</a>
+                <AffiliateLink href={item.provider.affiliate_url} label="官网" size="sm" variant="outline" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <NeutralityStrip compact />
+</TelemetryFrame>

@@ -1,0 +1,48 @@
+---
+import ConversionBox from '../../components/ConversionBox.astro';
+import EssayColumnReader from '../../components/EssayColumnReader.astro';
+import NeutralityStrip from '../../components/NeutralityStrip.astro';
+import TelemetryFrame from '../../layouts/TelemetryFrame.astro';
+import { allGuideEntries, getGuideBySlug, telemetrySite } from '../../lib/catalog-store.ts';
+import { anchorLeader } from '../../lib/scoring-kernel.ts';
+
+export function getStaticPaths() {
+  return allGuideEntries.map((entry) => ({
+    params: { slug: entry.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const found = getGuideBySlug(slug ?? '');
+if (!found) {
+  throw new Error(`未找到指南文章: ${slug}`);
+}
+
+const { doc, kind } = found;
+const badgeText = kind === 'essay' ? doc.category : `实操教程 · ${doc.difficulty}`;
+---
+
+<TelemetryFrame
+  title={`${doc.title} — ${telemetrySite.site_name}`}
+  description={doc.summary}
+  canonicalPath={`/guides/${doc.slug}/`}
+  breadcrumbs={[
+    { label: '首页总览', href: '/' },
+    { label: '选型指南', href: '/guides/' },
+    { label: doc.title },
+  ]}
+>
+  <EssayColumnReader
+    badge={badgeText}
+    title={doc.title}
+    summary={doc.summary}
+    coreTakeaway={doc.core_takeaway}
+    sections={doc.sections}
+    faq={doc.faq}
+    updatedAt={doc.updated_at}
+    keywords={doc.target_keywords}
+  />
+
+  <ConversionBox item={anchorLeader} heading="首席基准对照样本" topicSlugs={['iepl', 'annual', 'veteran']} />
+  <NeutralityStrip compact />
+</TelemetryFrame>

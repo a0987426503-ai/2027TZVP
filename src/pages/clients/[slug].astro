@@ -1,0 +1,56 @@
+---
+import ConversionBox from '../../components/ConversionBox.astro';
+import EssayColumnReader from '../../components/EssayColumnReader.astro';
+import NeutralityStrip from '../../components/NeutralityStrip.astro';
+import TelemetryFrame from '../../layouts/TelemetryFrame.astro';
+import { clientGuides, getClientBySlug, telemetrySite } from '../../lib/catalog-store.ts';
+import { anchorLeader } from '../../lib/scoring-kernel.ts';
+
+export function getStaticPaths() {
+  return clientGuides.map((c) => ({
+    params: { slug: c.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const doc = getClientBySlug(slug ?? '');
+if (!doc) {
+  throw new Error(`未找到客户端文档: ${slug}`);
+}
+---
+
+<TelemetryFrame
+  title={`${doc.title} — ${telemetrySite.site_name}`}
+  description={doc.summary}
+  canonicalPath={`/clients/${doc.slug}/`}
+  breadcrumbs={[
+    { label: '首页总览', href: '/' },
+    { label: '客户端库', href: '/clients/' },
+    { label: doc.name },
+  ]}
+>
+  <EssayColumnReader
+    badge={`客户端实操 · ${doc.platforms.join(' / ')}`}
+    title={doc.title}
+    summary={doc.summary}
+    coreTakeaway={doc.core_takeaway}
+    sections={doc.sections}
+    faq={doc.faq}
+    updatedAt={doc.updated_at}
+    keywords={doc.target_keywords}
+  >
+    <div slot="aside" class="rounded-sm border border-[#2E3646] bg-[#1A1E27] p-4 space-y-2 text-xs">
+      <div class="font-mono font-bold text-[#7CA7F8] whitespace-nowrap">支持协议栈</div>
+      <div class="flex flex-wrap gap-1.5">
+        {doc.supported_protocols.map((proto) => (
+          <span class="rounded-sm border border-[#2E3646] bg-[#222834] px-2 py-0.5 font-mono text-[#E8EDF5] whitespace-nowrap">
+            {proto}
+          </span>
+        ))}
+      </div>
+    </div>
+  </EssayColumnReader>
+
+  <ConversionBox item={anchorLeader} heading="推荐验证基准节点" topicSlugs={['trojan', 'iepl', 'budget']} />
+  <NeutralityStrip compact />
+</TelemetryFrame>

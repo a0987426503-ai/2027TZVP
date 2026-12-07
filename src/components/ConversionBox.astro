@@ -1,0 +1,82 @@
+---
+import { scenarioBriefs } from '../lib/catalog-store.ts';
+import { formatCny, formatPerGb } from '../lib/format-helpers.ts';
+import type { ScoredProvider } from '../types/telemetry.ts';
+import AffiliateLink from './AffiliateLink.astro';
+
+interface Props {
+  item: ScoredProvider;
+  heading?: string;
+  topicSlugs?: string[];
+}
+
+const {
+  item,
+  heading = '实测参考与基准直达',
+  topicSlugs = ['iepl', 'budget', 'trojan'],
+} = Astro.props;
+const { provider } = item;
+const linkedTopics = scenarioBriefs.filter((t) => topicSlugs.includes(t.slug)).slice(0, 3);
+---
+
+<section class="rounded-sm border border-[#2E3646] border-t-2 border-t-[#7DC855] bg-[#1A1E27] p-5 sm:p-6 space-y-4">
+  <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded-sm bg-[#1A2917] px-2 py-0.5 font-mono text-xs font-bold text-[#7DC855] whitespace-nowrap">
+          {heading}
+        </span>
+        <span class="rounded-sm border border-[#2E3646] bg-[#222834] px-2 py-0.5 font-mono text-xs text-[#B6C0D1] whitespace-nowrap">
+          全站排位 #{item.effectiveRank}
+        </span>
+        <span class="rounded-sm border border-[#2E3646] bg-[#222834] px-2 py-0.5 text-xs text-[#7CA7F8] whitespace-nowrap">
+          {item.tierLabel}
+        </span>
+      </div>
+      <div class="text-lg font-bold text-[#E8EDF5]">
+        {provider.name} — {provider.plans_summary}
+      </div>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-[#B6C0D1]">
+        <span class="whitespace-nowrap">月付门槛：<strong class="text-[#E8EDF5] tabular-nums">{formatCny(item.effectiveMonthlyPrice)}</strong></span>
+        <span class="whitespace-nowrap">单GB折算：<strong class="text-[#7DC855] tabular-nums">{formatPerGb(item.effectiveUnitCostPerGb)}</strong></span>
+        <span class="whitespace-nowrap">传输底座：<strong class="text-[#E8EDF5]">{item.lineLabel}</strong></span>
+        <span class="whitespace-nowrap">核对日期：<strong class="font-mono text-[#E8EDF5]">{provider.data_updated_at}</strong></span>
+      </div>
+    </div>
+    <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+      <AffiliateLink
+        href={provider.affiliate_url}
+        label={`前往 ${provider.name} 官网`}
+        promoCode={provider.promo_code}
+        variant="lime"
+      />
+      <a
+        href={`/reviews/${provider.slug}/`}
+        class="inline-flex shrink-0 items-center rounded-sm border border-[#434F66] bg-[#222834] px-3.5 py-2 text-xs font-semibold text-[#E8EDF5] whitespace-nowrap hover:border-[#7DC855] hover:text-[#7DC855]"
+      >
+        查看全套套餐
+      </a>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2 border-t border-[#2E3646] pt-3.5 text-xs">
+    <span class="font-mono text-[#8592A8] whitespace-nowrap">延伸选型通道：</span>
+    <a href="/ranking/" class="rounded-sm border border-[#2E3646] bg-[#222834] px-2.5 py-1 text-[#7DC855] whitespace-nowrap hover:border-[#7DC855]">
+      2027 六维榜单
+    </a>
+    <a href="/providers/" class="rounded-sm border border-[#2E3646] bg-[#222834] px-2.5 py-1 text-[#B6C0D1] whitespace-nowrap hover:border-[#7CA7F8] hover:text-[#7CA7F8]">
+      20 家机场评测
+    </a>
+    <a href="/tier-list/" class="rounded-sm border border-[#2E3646] bg-[#222834] px-2.5 py-1 text-[#B6C0D1] whitespace-nowrap hover:border-[#7CA7F8] hover:text-[#7CA7F8]">
+      三梯队稳健墙
+    </a>
+    {linkedTopics.map((topic) => (
+      <a
+        href={`/recommend/${topic.slug}/`}
+        class="rounded-sm border border-[#2E3646] bg-[#222834] px-2.5 py-1 text-[#7CA7F8] whitespace-nowrap hover:border-[#7CA7F8]"
+      >
+        {topic.title.split('：')[0]}
+      </a>
+    ))}
+  </div>
+</section>

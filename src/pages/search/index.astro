@@ -1,0 +1,90 @@
+---
+import TelemetryFrame from '../../layouts/TelemetryFrame.astro';
+import { telemetrySite } from '../../lib/catalog-store.ts';
+
+const title = `站内搜索：2027 机场评测、专题推荐与排障教程 — ${telemetrySite.site_name}`;
+const description = '即时搜索 2027 机场推荐实测评价、便宜月付方案、IEPL 专线专题、客户端配置教程与断流排障手册。';
+---
+
+<TelemetryFrame
+  title={title}
+  description={description}
+  canonicalPath="/search/"
+  breadcrumbs={[{ label: '首页总览', href: '/' }, { label: '站内检索' }]}
+>
+  <section class="rounded-sm border border-[#2E3646] border-l-4 border-l-[#7DC855] bg-[#1A1E27] p-6 space-y-4">
+    <h1 class="text-2xl font-extrabold text-[#E8EDF5] sm:text-3xl">
+      2027 机场推荐与技术教程站内搜索
+    </h1>
+    <div class="flex flex-col gap-3 sm:flex-row">
+      <input
+        id="tv-search-input"
+        type="search"
+        placeholder="输入服务商名称、协议（VLESS/Hysteria2）或排障关键词..."
+        class="w-full rounded-sm border border-[#434F66] bg-[#222834] px-4 py-2.5 text-sm text-[#E8EDF5] placeholder-[#8592A8] focus:border-[#7DC855] focus:outline-none"
+      />
+    </div>
+    <div id="tv-search-status" class="font-mono text-xs text-[#8592A8]">
+      正在准备索引数据...
+    </div>
+    <div id="tv-search-results" class="grid gap-3 md:grid-cols-2"></div>
+  </section>
+
+  <script>
+    const input = document.getElementById('tv-search-input');
+    const status = document.getElementById('tv-search-status');
+    const results = document.getElementById('tv-search-results');
+    let indexData = [];
+
+    function render(query) {
+      const q = (query || '').trim().toLowerCase();
+      const matched = q
+        ? indexData.filter((row) =>
+            (row.title + ' ' + row.meta + ' ' + row.text).toLowerCase().includes(q),
+          )
+        : indexData.slice(0, 12);
+
+      if (status) {
+        status.textContent = q
+          ? `关键词「${query}」共命中 ${matched.length} 条记录`
+          : `共索引 ${indexData.length} 条机场评测与技术教程记录（默认展示前 12 条）`;
+      }
+
+      if (results) {
+        results.innerHTML = matched
+          .slice(0, 24)
+          .map(
+            (row) => `
+          <a href="${row.url}" class="block rounded-sm border border-[#2E3646] bg-[#222834] p-4 hover:border-[#7DC855]">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="rounded-sm bg-[#1A2917] px-2 py-0.5 font-mono font-bold text-[#7DC855] whitespace-nowrap">${row.type}</span>
+              <span class="font-mono text-[#8592A8] truncate">${row.meta}</span>
+            </div>
+            <div class="mt-2 font-bold text-[#E8EDF5] text-sm">${row.title}</div>
+          </a>
+        `,
+          )
+          .join('');
+      }
+    }
+
+    fetch('/search-index.json')
+      .then((res) => res.json())
+      .then((data) => {
+        indexData = data;
+        const params = new URLSearchParams(window.location.search);
+        const initialQ = params.get('q') || '';
+        if (input && initialQ) input.value = initialQ;
+        render(initialQ);
+      })
+      .catch(() => {
+        if (status) status.textContent = '索引加载失败，请刷新重试。';
+      });
+
+    if (input) {
+      input.addEventListener('input', (e) => {
+        render(e.target.value);
+      });
+    }
+  </script>
+</TelemetryFrame>

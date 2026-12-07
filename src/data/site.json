@@ -1,0 +1,25 @@
+{
+  "site_id": "tizivpn-telemetry-2027",
+  "site_name": "2027梯子VPN",
+  "site_tagline": "2027 机场推荐与稳定梯子 VPN 实测平台：IEPL 专线评测、月付价格对比与客户端配置指南",
+  "domain": "2027tizivpn.click",
+  "base_url": "https://2027tizivpn.click",
+  "language": "zh-CN",
+  "default_year": 2027,
+  "data_updated_at": "2027-01-01",
+  "shuffle_seed": 202771,
+  "telemetry_meta": {
+    "status_badge": "2027 实测更新",
+    "nav_home_label": "首页总览",
+    "benchmark_title": "#1 首席推荐机场节点",
+    "benchmark_subtitle": "依据 2027-01-01 公开资费、IEPL 专线稳定性与现代协议兼容性综合评定",
+    "disclosure_heading": "独立实测原则与合规披露"
+  },
+  "disclosure": {
+    "neutrality_statement": "本站围绕各机场与梯子服务商公开的月付/年付资费、IEPL/IPLC 跨境专线标识、协议兼容性及连续运营年限开展结构化实测梳理。",
+    "affiliate_disclosure": "站内部分官方直达入口附带合作推广参数，通过直达链接完成订阅可能为本站带来返佣支持，但全部榜单排位与评测评分均独立计算。",
+    "methodology_note": "在售节点数量、月付起步中位数、单 GB 折算成本、综合评分与三梯队分组均依据公开真实数据静态演算。",
+    "no_fabrication_policy": "节点实时负载、在线并发设备限制与流媒体解锁表现请以服务商官网最新说明及短周期月付体验为准，本站坚持透明客观的评测标准。",
+    "footer_disclaimer": "本站仅提供公开网络传输方案的评测整理、协议对比与选型方法论参考，不直接经营或提供任何跨境网络接入服务。"
+  }
+}

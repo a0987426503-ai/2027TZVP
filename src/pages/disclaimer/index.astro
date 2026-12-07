@@ -1,0 +1,28 @@
+---
+import TelemetryFrame from '../../layouts/TelemetryFrame.astro';
+import { telemetrySite } from '../../lib/catalog-store.ts';
+
+const title = `中立评测原则、合作披露与免责声明 — ${telemetrySite.site_name}`;
+---
+
+<TelemetryFrame
+  title={title}
+  description={telemetrySite.disclosure.footer_disclaimer}
+  canonicalPath="/disclaimer/"
+  breadcrumbs={[{ label: '首页总览', href: '/' }, { label: '合规声明' }]}
+>
+  <section class="rounded-sm border border-[#2E3646] border-l-4 border-l-[#7CA7F8] bg-[#1A1E27] p-6 space-y-4">
+    <h1 class="text-2xl font-extrabold text-[#E8EDF5] sm:text-3xl">
+      中立评测原则与合规披露声明
+    </h1>
+    <div class="space-y-3 text-sm leading-relaxed text-[#B6C0D1]">
+      <p>{telemetrySite.disclosure.neutrality_statement}</p>
+      <p>{telemetrySite.disclosure.affiliate_disclosure}</p>
+      <p>{telemetrySite.disclosure.methodology_note}</p>
+      <p>{telemetrySite.disclosure.no_fabrication_policy}</p>
+      <p class="rounded-sm border border-[#2E3646] bg-[#222834] p-4 font-semibold text-[#E8EDF5]">
+        {telemetrySite.disclosure.footer_disclaimer}
+      </p>
+    </div>
+  </section>
+</TelemetryFrame>

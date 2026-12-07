@@ -1,0 +1,35 @@
+---
+import NeutralityStrip from '../../components/NeutralityStrip.astro';
+import TelemetryFrame from '../../layouts/TelemetryFrame.astro';
+import { telemetrySite } from '../../lib/catalog-store.ts';
+import { getCatalogMetrics } from '../../lib/scoring-kernel.ts';
+
+const metrics = getCatalogMetrics();
+const title = `2027 机场推荐数据更新记录与校对动态 — ${telemetrySite.site_name}`;
+---
+
+<TelemetryFrame
+  title={title}
+  description="记录 2027 机场推荐榜单价格校对、协议栈适配与实用教程更新动态。"
+  canonicalPath="/changelog/"
+  breadcrumbs={[{ label: '首页总览', href: '/' }, { label: '更新日志' }]}
+>
+  <section class="rounded-sm border border-[#2E3646] border-l-4 border-l-[#7DC855] bg-[#1A1E27] p-6 space-y-4">
+    <h1 class="text-2xl font-extrabold text-[#E8EDF5] sm:text-3xl">
+      2027 机场推荐收录与节点数据更新记录
+    </h1>
+    <div class="rounded-sm border border-[#2E3646] bg-[#222834] p-4 space-y-2">
+      <div class="flex items-center justify-between font-mono text-xs">
+        <span class="font-bold text-[#7DC855]">版本基线 {telemetrySite.data_updated_at}</span>
+        <span class="text-[#8592A8]">实测数据已同步</span>
+      </div>
+      <ul class="list-disc pl-5 text-xs leading-relaxed text-[#B6C0D1] space-y-1">
+        <li>完成 {metrics.totalBrands} 家服务商与 {metrics.totalPlans} 档公开套餐月付门槛及单 GB 成本核算。</li>
+        <li>同步 8 个高频场景专题、6 套多端客户端适配文档与 5 篇标准化排障手册。</li>
+        <li>全站锁定主域名统一解析与唯一扁平网站地图输出，确保搜索引擎抓取链路清晰。</li>
+      </ul>
+    </div>
+  </section>
+
+  <NeutralityStrip compact />
+</TelemetryFrame>

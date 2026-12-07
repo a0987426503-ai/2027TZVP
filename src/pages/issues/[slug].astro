@@ -1,0 +1,45 @@
+---
+import ConversionBox from '../../components/ConversionBox.astro';
+import EssayColumnReader from '../../components/EssayColumnReader.astro';
+import NeutralityStrip from '../../components/NeutralityStrip.astro';
+import TelemetryFrame from '../../layouts/TelemetryFrame.astro';
+import { getIssueBySlug, telemetrySite, troubleshootingGuides } from '../../lib/catalog-store.ts';
+import { anchorLeader } from '../../lib/scoring-kernel.ts';
+
+export function getStaticPaths() {
+  return troubleshootingGuides.map((i) => ({
+    params: { slug: i.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const doc = getIssueBySlug(slug ?? '');
+if (!doc) {
+  throw new Error(`未找到排障档案: ${slug}`);
+}
+---
+
+<TelemetryFrame
+  title={`${doc.title} — ${telemetrySite.site_name}`}
+  description={doc.summary}
+  canonicalPath={`/issues/${doc.slug}/`}
+  breadcrumbs={[
+    { label: '首页总览', href: '/' },
+    { label: '排障手册', href: '/issues/' },
+    { label: doc.category },
+  ]}
+>
+  <EssayColumnReader
+    badge={`故障排查 · ${doc.category}`}
+    title={doc.title}
+    summary={doc.summary}
+    coreTakeaway={doc.core_takeaway}
+    sections={doc.sections}
+    faq={doc.faq}
+    updatedAt={doc.updated_at}
+    keywords={doc.target_keywords}
+  />
+
+  <ConversionBox item={anchorLeader} heading="排障后对照基准样本" topicSlugs={['iepl', 'trojan', 'backup']} />
+  <NeutralityStrip compact />
+</TelemetryFrame>

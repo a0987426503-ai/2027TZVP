@@ -1,0 +1,48 @@
+---
+import NeutralityStrip from '../../components/NeutralityStrip.astro';
+import TelemetryFrame from '../../layouts/TelemetryFrame.astro';
+import { scenarioBriefs, telemetrySite } from '../../lib/catalog-store.ts';
+import { getProvidersForTopic } from '../../lib/scoring-kernel.ts';
+
+const title = `2027 机场推荐专题合集：按便宜月付、IEPL 专线与大流量筛选 — ${telemetrySite.site_name}`;
+const description = '2027 八大高频使用场景机场推荐专题：涵盖便宜月付入门、年付高性价比、IEPL 专线机场、不限时流量包、VLESS/Trojan 协议与大流量优选。';
+---
+
+<TelemetryFrame
+  title={title}
+  description={description}
+  canonicalPath="/recommend/"
+  breadcrumbs={[{ label: '首页总览', href: '/' }, { label: '场景选型' }]}
+>
+  <section class="rounded-sm border border-[#2E3646] border-l-4 border-l-[#7DC855] bg-[#1A1E27] p-6">
+    <h1 class="text-2xl font-extrabold text-[#E8EDF5] sm:text-3xl">
+      2027 八大高频使用场景机场推荐专题
+    </h1>
+    <p class="mt-2 text-sm text-[#B6C0D1]">
+      基于真实使用场景与预算约束筛选 2027 推荐机场方案，快速锁定最适合的稳定节点。
+    </p>
+  </section>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    {scenarioBriefs.map((topic) => {
+      const matched = getProvidersForTopic(topic.slug);
+      return (
+        <a
+          href={`/recommend/${topic.slug}/`}
+          class="rounded-sm border border-[#2E3646] bg-[#1A1E27] p-5 space-y-2.5 hover:border-[#7DC855]"
+        >
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="rounded-sm bg-[#1A2917] px-2 py-0.5 font-mono font-bold text-[#7DC855] whitespace-nowrap">
+              命中 {matched.length} 家
+            </span>
+            <span class="font-mono text-[#8592A8] whitespace-nowrap">{topic.updated_at}</span>
+          </div>
+          <h2 class="text-base font-bold text-[#E8EDF5]">{topic.title}</h2>
+          <p class="text-xs leading-relaxed text-[#B6C0D1]">{topic.summary}</p>
+        </a>
+      );
+    })}
+  </div>
+
+  <NeutralityStrip compact />
+</TelemetryFrame>

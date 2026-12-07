@@ -1,0 +1,36 @@
+---
+import { telemetrySite } from '../lib/catalog-store.ts';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<aside class="rounded-sm border border-[#2E3646] border-l-4 border-l-[#7CA7F8] bg-[#1A1E27] p-4 sm:p-5">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="rounded-sm bg-[#1B253A] px-2 py-0.5 font-mono text-[11px] font-bold text-[#7CA7F8] whitespace-nowrap">
+        {telemetrySite.telemetry_meta.disclosure_heading}
+      </span>
+      <span class="font-mono text-xs text-[#8592A8] whitespace-nowrap">
+        核验基准 {telemetrySite.data_updated_at}
+      </span>
+    </div>
+    <a
+      href="/disclaimer/"
+      class="text-xs font-medium text-[#7CA7F8] underline-offset-4 hover:underline whitespace-nowrap"
+    >
+      完整合规声明 →
+    </a>
+  </div>
+  <p class="mt-2.5 text-xs leading-relaxed text-[#B6C0D1] sm:text-sm">
+    {telemetrySite.disclosure.neutrality_statement} {telemetrySite.disclosure.affiliate_disclosure}
+  </p>
+  {!compact && (
+    <p class="mt-1.5 text-xs leading-relaxed text-[#8592A8]">
+      {telemetrySite.disclosure.methodology_note} {telemetrySite.disclosure.no_fabrication_policy}
+    </p>
+  )}
+</aside>

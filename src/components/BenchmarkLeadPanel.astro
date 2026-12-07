@@ -1,0 +1,58 @@
+---
+import { formatCny, formatPerGb } from '../lib/format-helpers.ts';
+import type { ScoredProvider } from '../types/telemetry.ts';
+import AffiliateLink from './AffiliateLink.astro';
+
+interface Props {
+  leader: ScoredProvider;
+}
+
+const { leader } = Astro.props;
+const { provider } = leader;
+---
+
+<div class="rounded-sm border border-[#2E3646] border-l-4 border-l-[#7DC855] bg-[#1A1E27] p-5 sm:p-6">
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div class="min-w-0 flex-1 space-y-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded-sm bg-[#7DC855] px-2 py-0.5 font-mono text-xs font-extrabold text-[#0D150A] whitespace-nowrap">
+          #1 首席基准 · {leader.scoreTotal} 分
+        </span>
+        <span class="rounded-sm border border-[#2E3646] bg-[#222834] px-2 py-0.5 text-xs font-medium text-[#7CA7F8] whitespace-nowrap">
+          {leader.lineLabel}
+        </span>
+        <span class="rounded-sm border border-[#2E3646] bg-[#222834] px-2 py-0.5 font-mono text-xs text-[#B6C0D1] whitespace-nowrap">
+          {provider.protocols.join(' / ')}
+        </span>
+      </div>
+      <div class="flex flex-wrap items-baseline gap-3">
+        <h2 class="text-xl font-extrabold tracking-tight text-[#E8EDF5] sm:text-2xl">
+          <a href={`/reviews/${provider.slug}/`} class="hover:text-[#7DC855]">
+            {provider.name}
+          </a>
+        </h2>
+        <span class="font-mono text-xs text-[#8592A8] whitespace-nowrap">
+          运营始于 {provider.launched_year ?? 2024} 年 · 月付门槛 {formatCny(leader.effectiveMonthlyPrice)} · 单价 {formatPerGb(leader.effectiveUnitCostPerGb)}
+        </span>
+      </div>
+      <p class="text-xs leading-relaxed text-[#B6C0D1] sm:text-sm">
+        {provider.highlight_summary}
+      </p>
+    </div>
+
+    <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+      <AffiliateLink
+        href={provider.affiliate_url}
+        label="直达 #1 官网"
+        promoCode={provider.promo_code}
+        variant="lime"
+      />
+      <a
+        href={`/reviews/${provider.slug}/`}
+        class="inline-flex shrink-0 items-center rounded-sm border border-[#434F66] bg-[#222834] px-3.5 py-2 text-xs font-semibold text-[#E8EDF5] whitespace-nowrap hover:border-[#7CA7F8] hover:text-[#7CA7F8]"
+      >
+        查看深度评测
+      </a>
+    </div>
+  </div>
+</div>

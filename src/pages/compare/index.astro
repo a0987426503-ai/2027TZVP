@@ -1,0 +1,61 @@
+---
+import NeutralityStrip from '../../components/NeutralityStrip.astro';
+import TelemetryFrame from '../../layouts/TelemetryFrame.astro';
+import { telemetrySite } from '../../lib/catalog-store.ts';
+import { formatCny, formatPerGb } from '../../lib/format-helpers.ts';
+import { getComparePairs } from '../../lib/scoring-kernel.ts';
+
+const pairs = getComparePairs();
+const title = `2027 热门机场推荐 1v1 横向对比：专线稳定性与性价比对照 — ${telemetrySite.site_name}`;
+const description = `覆盖 2027 主推六强机场共 ${pairs.length} 组 1v1 对比评测，直观比对月付门槛、单 GB 成本、IEPL 专线与协议兼容性。`;
+---
+
+<TelemetryFrame
+  title={title}
+  description={description}
+  canonicalPath="/compare/"
+  breadcrumbs={[{ label: '首页总览', href: '/' }, { label: '1v1对比' }]}
+>
+  <section class="rounded-sm border border-[#2E3646] border-l-4 border-l-[#7CA7F8] bg-[#1A1E27] p-6">
+    <span class="rounded-sm bg-[#1B253A] px-2.5 py-0.5 font-mono text-xs font-bold text-[#7CA7F8] whitespace-nowrap">
+      1V1 机场对比评测 · 共 {pairs.length} 组
+    </span>
+    <h1 class="mt-2.5 text-2xl font-extrabold text-[#E8EDF5] sm:text-3xl">
+      2027 热门稳健机场 1v1 横向对比中心
+    </h1>
+    <p class="mt-2 text-sm text-[#B6C0D1]">
+      逐对拆解月付试错门槛、单 GB 折算成本、专线架构与多协议兼容性差异。
+    </p>
+  </section>
+
+  <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    {pairs.map((pair) => (
+      <a
+        href={`/compare/${pair.pairSlug}/`}
+        class="rounded-sm border border-[#2E3646] bg-[#1A1E27] p-5 space-y-3 hover:border-[#7DC855]"
+      >
+        <div class="flex items-center justify-between text-xs font-mono text-[#7DC855]">
+          <span class="whitespace-nowrap">#{pair.left.effectiveRank} vs #{pair.right.effectiveRank}</span>
+          <span class="whitespace-nowrap">详细对比 →</span>
+        </div>
+        <div class="text-base font-bold text-[#E8EDF5]">
+          {pair.left.provider.name} vs {pair.right.provider.name}
+        </div>
+        <div class="grid grid-cols-2 gap-2 rounded-sm border border-[#2E3646] bg-[#222834] p-2.5 text-xs">
+          <div>
+            <div class="text-[#8592A8]">{pair.left.provider.name}</div>
+            <div class="font-mono text-[#E8EDF5]">{formatCny(pair.left.effectiveMonthlyPrice)}</div>
+            <div class="font-mono text-[#7DC855]">{formatPerGb(pair.left.effectiveUnitCostPerGb)}</div>
+          </div>
+          <div>
+            <div class="text-[#8592A8]">{pair.right.provider.name}</div>
+            <div class="font-mono text-[#E8EDF5]">{formatCny(pair.right.effectiveMonthlyPrice)}</div>
+            <div class="font-mono text-[#7CA7F8]">{formatPerGb(pair.right.effectiveUnitCostPerGb)}</div>
+          </div>
+        </div>
+      </a>
+    ))}
+  </div>
+
+  <NeutralityStrip compact />
+</TelemetryFrame>

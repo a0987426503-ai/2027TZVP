@@ -1,0 +1,50 @@
+---
+import { resolveRootOrigin } from '../lib/domain-hub.ts';
+import { telemetrySite } from '../lib/catalog-store.ts';
+import { buildAbsoluteApexUrl } from '../lib/xml-feed-builder.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  schemas?: Record<string, unknown>[];
+}
+
+const { title, description, canonicalPath, schemas = [] } = Astro.props;
+const origin = resolveRootOrigin();
+const canonicalUrl = buildAbsoluteApexUrl(canonicalPath);
+
+const websiteNode = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: telemetrySite.site_name,
+  url: `${origin}/`,
+  description: telemetrySite.site_tagline,
+  inLanguage: 'zh-CN',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${origin}/search/?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const webpageNode = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  url: canonicalUrl,
+  description,
+  dateModified: telemetrySite.data_updated_at,
+  inLanguage: 'zh-CN',
+};
+
+const allNodes = [
+  websiteNode,
+  webpageNode,
+  ...schemas.map((s) => ({ '@context': 'https://schema.org', ...s })),
+];
+---
+
+{allNodes.map((node) => (
+  <script type="application/ld+json" set:html={JSON.stringify(node)} />
+))}

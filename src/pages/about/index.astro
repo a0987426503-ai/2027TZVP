@@ -1,0 +1,30 @@
+---
+import NeutralityStrip from '../../components/NeutralityStrip.astro';
+import TelemetryFrame from '../../layouts/TelemetryFrame.astro';
+import { telemetrySite } from '../../lib/catalog-store.ts';
+import { getCatalogMetrics } from '../../lib/scoring-kernel.ts';
+
+const metrics = getCatalogMetrics();
+const title = `关于 ${telemetrySite.site_name}：2027 独立机场推荐与节点测评站`;
+---
+
+<TelemetryFrame
+  title={title}
+  description={telemetrySite.site_tagline}
+  canonicalPath="/about/"
+  breadcrumbs={[{ label: '首页总览', href: '/' }, { label: '关于本站' }]}
+>
+  <section class="rounded-sm border border-[#2E3646] border-l-4 border-l-[#7CA7F8] bg-[#1A1E27] p-6 space-y-3">
+    <h1 class="text-2xl font-extrabold text-[#E8EDF5] sm:text-3xl">
+      关于 {telemetrySite.site_name}：2027 独立机场推荐与实测平台
+    </h1>
+    <p class="text-sm leading-relaxed text-[#B6C0D1]">
+      {telemetrySite.site_tagline}。本站当前已完成 {metrics.totalBrands} 家在售服务商、{metrics.totalPlans} 档公开套餐的核对归档，全部数据更新基准日期为 {telemetrySite.data_updated_at}。
+    </p>
+    <p class="text-sm leading-relaxed text-[#B6C0D1]">
+      {telemetrySite.disclosure.neutrality_statement}
+    </p>
+  </section>
+
+  <NeutralityStrip />
+</TelemetryFrame>

@@ -1,0 +1,45 @@
+---
+import NeutralityStrip from '../../components/NeutralityStrip.astro';
+import TelemetryFrame from '../../layouts/TelemetryFrame.astro';
+import { telemetrySite } from '../../lib/catalog-store.ts';
+
+const title = `2027 机场推荐评测标准与打分模型说明 — ${telemetrySite.site_name}`;
+const description = '公开说明 2027 机场推荐客观评测标准：专线传输底座、现代协议栈、跨周期运营年限与资费透明度四维加权体系。';
+---
+
+<TelemetryFrame
+  title={title}
+  description={description}
+  canonicalPath="/methodology/"
+  breadcrumbs={[{ label: '首页总览', href: '/' }, { label: '评测标准' }]}
+>
+  <section class="rounded-sm border border-[#2E3646] border-l-4 border-l-[#7DC855] bg-[#1A1E27] p-6 space-y-4">
+    <h1 class="text-2xl font-extrabold text-[#E8EDF5] sm:text-3xl">
+      2027 机场推荐客观评测标准与四维打分体系
+    </h1>
+    <p class="text-sm leading-relaxed text-[#B6C0D1]">
+      本站拒绝任何缺乏可复核依据的虚构主观跑分，所有量化得分与梯队分级均基于单一数据源由编译期静态计算内核自动演算得出。
+    </p>
+
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="rounded-sm border border-[#2E3646] bg-[#222834] p-4 space-y-1.5">
+        <div class="font-mono text-xs font-bold text-[#7DC855]">权重 34% · 专线与链路底座</div>
+        <p class="text-xs text-[#B6C0D1]">明确标注 IEPL / IPLC 纯专线架构得基准高分，专线 + BGP 多线次之。</p>
+      </div>
+      <div class="rounded-sm border border-[#2E3646] bg-[#222834] p-4 space-y-1.5">
+        <div class="font-mono text-xs font-bold text-[#7CA7F8]">权重 26% · 现代协议栈覆盖</div>
+        <p class="text-xs text-[#B6C0D1]">重点考察 VLESS、Trojan、Hysteria2 等 2027 主流抗干扰协议兼容性。</p>
+      </div>
+      <div class="rounded-sm border border-[#2E3646] bg-[#222834] p-4 space-y-1.5">
+        <div class="font-mono text-xs font-bold text-[#E8EDF5]">权重 22% · 跨周期运营年限</div>
+        <p class="text-xs text-[#B6C0D1]">依据服务商公开上线年份与 2027 年连续运营跨度评估长期稳健韧性。</p>
+      </div>
+      <div class="rounded-sm border border-[#2E3646] bg-[#222834] p-4 space-y-1.5">
+        <div class="font-mono text-xs font-bold text-[#E9A854]">权重 18% · 资费与条款透明度</div>
+        <p class="text-xs text-[#B6C0D1]">核对公开月/年付套餐阶梯清晰度、优惠码可用性与基础参数披露完整度。</p>
+      </div>
+    </div>
+  </section>
+
+  <NeutralityStrip />
+</TelemetryFrame>

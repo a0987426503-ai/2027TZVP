@@ -1,0 +1,109 @@
+---
+import NeutralityStrip from '../../components/NeutralityStrip.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import TelemetryFrame from '../../layouts/TelemetryFrame.astro';
+import { telemetrySite } from '../../lib/catalog-store.ts';
+import { formatCny, formatPerGb } from '../../lib/format-helpers.ts';
+import { getComparePairs } from '../../lib/scoring-kernel.ts';
+
+export function getStaticPaths() {
+  return getComparePairs().map((p) => ({
+    params: { pair: p.pairSlug },
+  }));
+}
+
+const { pair } = Astro.params;
+const found = getComparePairs().find((p) => p.pairSlug === pair);
+if (!found) {
+  throw new Error(`未找到对比组合: ${pair}`);
+}
+
+const { left, right } = found;
+const title = `${left.provider.name} vs ${right.provider.name} 对比（2027 机场推荐选哪家好）— ${telemetrySite.site_name}`;
+const description = `${left.provider.name}（#${left.effectiveRank}）与 ${right.provider.name}（#${right.effectiveRank}）2027 实测对比：月付门槛、单 GB 成本、IEPL 专线与协议表现全面解析。`;
+---
+
+<TelemetryFrame
+  title={title}
+  description={description}
+  canonicalPath={`/compare/${found.pairSlug}/`}
+  breadcrumbs={[
+    { label: '首页总览', href: '/' },
+    { label: '1v1对比', href: '/compare/' },
+    { label: `${left.provider.name} vs ${right.provider.name}` },
+  ]}
+>
+  <section class="rounded-sm border border-[#2E3646] border-l-4 border-l-[#7DC855] bg-[#1A1E27] p-6">
+    <h1 class="text-2xl font-extrabold text-[#E8EDF5] sm:text-3xl">
+      {left.provider.name} vs {right.provider.name}：2027 专线机场推荐横向对比
+    </h1>
+    <p class="mt-2 text-sm text-[#B6C0D1]">
+      按单一静算真源逐项并排核对月付门槛、单位流量单价、专线架构与协议兼容性。
+    </p>
+  </section>
+
+  <div class="telemetry-scroll-x rounded-sm border border-[#2E3646] bg-[#1A1E27]">
+    <table class="min-w-full border-collapse text-left text-xs sm:text-sm">
+      <thead class="bg-[#222834] text-[#E8EDF5]">
+        <tr>
+          <th class="border-b border-[#2E3646] px-4 py-3 font-semibold whitespace-nowrap">核对维度</th>
+          <th class="border-b border-[#2E3646] px-4 py-3 font-bold text-[#7DC855] whitespace-nowrap">
+            #{left.effectiveRank} {left.provider.name}
+          </th>
+          <th class="border-b border-[#2E3646] px-4 py-3 font-bold text-[#7CA7F8] whitespace-nowrap">
+            #{right.effectiveRank} {right.provider.name}
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#2E3646]">
+        <tr>
+          <td class="px-4 py-3 font-semibold text-[#8592A8] whitespace-nowrap">综合量化分</td>
+          <td class="px-4 py-3 font-mono font-bold text-[#E8EDF5]">{left.scoreTotal} 分</td>
+          <td class="px-4 py-3 font-mono font-bold text-[#E8EDF5]">{right.scoreTotal} 分</td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-semibold text-[#8592A8] whitespace-nowrap">月付入门门槛</td>
+          <td class="px-4 py-3 font-mono text-[#E8EDF5]">{formatCny(left.effectiveMonthlyPrice)}</td>
+          <td class="px-4 py-3 font-mono text-[#E8EDF5]">{formatCny(right.effectiveMonthlyPrice)}</td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-semibold text-[#8592A8] whitespace-nowrap">最低单 GB 成本</td>
+          <td class="px-4 py-3 font-mono text-[#7DC855]">{formatPerGb(left.effectiveUnitCostPerGb)}</td>
+          <td class="px-4 py-3 font-mono text-[#7CA7F8]">{formatPerGb(right.effectiveUnitCostPerGb)}</td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-semibold text-[#8592A8] whitespace-nowrap">传输线路架构</td>
+          <td class="px-4 py-3 text-[#B6C0D1]">{left.lineLabel}</td>
+          <td class="px-4 py-3 text-[#B6C0D1]">{right.lineLabel}</td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-semibold text-[#8592A8] whitespace-nowrap">支持协议栈</td>
+          <td class="px-4 py-3 font-mono text-[#E8EDF5]">{left.provider.protocols.join(' / ')}</td>
+          <td class="px-4 py-3 font-mono text-[#E8EDF5]">{right.provider.protocols.join(' / ')}</td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-semibold text-[#8592A8] whitespace-nowrap">套餐概要</td>
+          <td class="px-4 py-3 text-[#B6C0D1]">{left.provider.plans_summary}</td>
+          <td class="px-4 py-3 text-[#B6C0D1]">{right.provider.plans_summary}</td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-semibold text-[#8592A8] whitespace-nowrap">官网与评测</td>
+          <td class="px-4 py-3">
+            <div class="flex flex-wrap gap-2">
+              <AffiliateLink href={left.provider.affiliate_url} label="直达官网" promoCode={left.provider.promo_code} size="sm" variant="lime" />
+              <a href={`/reviews/${left.provider.slug}/`} class="rounded-sm border border-[#434F66] bg-[#222834] px-2.5 py-1.5 text-xs text-[#E8EDF5] whitespace-nowrap">评测详情</a>
+            </div>
+          </td>
+          <td class="px-4 py-3">
+            <div class="flex flex-wrap gap-2">
+              <AffiliateLink href={right.provider.affiliate_url} label="直达官网" promoCode={right.provider.promo_code} size="sm" variant="periwinkle" />
+              <a href={`/reviews/${right.provider.slug}/`} class="rounded-sm border border-[#434F66] bg-[#222834] px-2.5 py-1.5 text-xs text-[#E8EDF5] whitespace-nowrap">评测详情</a>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <NeutralityStrip compact />
+</TelemetryFrame>

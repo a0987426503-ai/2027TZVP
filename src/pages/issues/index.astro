@@ -1,0 +1,44 @@
+---
+import NeutralityStrip from '../../components/NeutralityStrip.astro';
+import TelemetryFrame from '../../layouts/TelemetryFrame.astro';
+import { telemetrySite, troubleshootingGuides } from '../../lib/catalog-store.ts';
+
+const title = `2027 机场断流、订阅超时与 DNS 污染排查指南 — ${telemetrySite.site_name}`;
+const description = '2027 机场与梯子使用故障深度排查：解决订阅更新超时、TLS 证书报错、晚高峰高丢包卡顿、终端绕过代理与流量异常消耗。';
+---
+
+<TelemetryFrame
+  title={title}
+  description={description}
+  canonicalPath="/issues/"
+  breadcrumbs={[{ label: '首页总览', href: '/' }, { label: '排障手册' }]}
+>
+  <section class="rounded-sm border border-[#2E3646] border-l-4 border-l-[#E9A854] bg-[#1A1E27] p-6">
+    <h1 class="text-2xl font-extrabold text-[#E8EDF5] sm:text-3xl">
+      2027 机场使用常见故障排查与加速优化指南
+    </h1>
+    <p class="mt-2 text-sm text-[#B6C0D1]">
+      沿请求生命周期与内核接管路径定位故障根因，快速恢复节点连通。
+    </p>
+  </section>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    {troubleshootingGuides.map((iss) => (
+      <a
+        href={`/issues/${iss.slug}/`}
+        class="rounded-sm border border-[#2E3646] bg-[#1A1E27] p-5 space-y-2.5 hover:border-[#E9A854]"
+      >
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="rounded-sm bg-[#2C2418] px-2 py-0.5 font-mono font-bold text-[#E9A854] whitespace-nowrap">
+            {iss.category}
+          </span>
+          <span class="font-mono text-[#8592A8] whitespace-nowrap">{iss.updated_at}</span>
+        </div>
+        <h2 class="text-base font-bold text-[#E8EDF5]">{iss.title}</h2>
+        <p class="text-xs leading-relaxed text-[#B6C0D1]">{iss.summary}</p>
+      </a>
+    ))}
+  </div>
+
+  <NeutralityStrip compact />
+</TelemetryFrame>

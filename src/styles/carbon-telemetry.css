@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+:root {
+  --tv-bg: #12151b;
+  --tv-surface: #1a1e27;
+  --tv-panel: #222834;
+  --tv-panel-hover: #293040;
+  --tv-border: #2e3646;
+  --tv-border-strong: #434f66;
+  --tv-ink: #e8edf5;
+  --tv-ink-sub: #b6c0d1;
+  --tv-ink-muted: #8592a8;
+  --tv-primary: #7dc855;
+  --tv-primary-deep: #68b242;
+  --tv-primary-ink: #0d150a;
+  --tv-primary-soft: #1a2917;
+  --tv-accent: #7ca7f8;
+  --tv-accent-soft: #1b253a;
+  --tv-warn: #e9a854;
+  --tv-warn-soft: #2c2418;
+  --tv-alert: #ee7878;
+  --tv-alert-soft: #2d1b1e;
+}
+
+@layer base {
+  html {
+    background-color: var(--tv-bg);
+    color: var(--tv-ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI",
+      system-ui, -apple-system, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--tv-bg);
+    color: var(--tv-ink);
+  }
+
+  ::selection {
+    background-color: #7dc855;
+    color: #0d150a;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.telemetry-scroll-x {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Subtle carbon grid texture for header/hero telemetry panels */
+.carbon-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(46, 54, 70, 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(46, 54, 70, 0.25) 1px, transparent 1px);
+  background-size: 28px 28px;
+}

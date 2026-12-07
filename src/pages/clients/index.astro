@@ -1,0 +1,52 @@
+---
+import NeutralityStrip from '../../components/NeutralityStrip.astro';
+import TelemetryFrame from '../../layouts/TelemetryFrame.astro';
+import { clientGuides, telemetrySite } from '../../lib/catalog-store.ts';
+
+const title = `2027 机场客户端推荐与订阅导入教程：全平台代理工具指南 — ${telemetrySite.site_name}`;
+const description = '2027 机场推荐配套客户端教程：涵盖 Clash Verge Rev、Shadowrocket 小火箭、sing-box、v2rayN、Stash 与 Quantumult X 订阅导入及分流调优。';
+---
+
+<TelemetryFrame
+  title={title}
+  description={description}
+  canonicalPath="/clients/"
+  breadcrumbs={[{ label: '首页总览', href: '/' }, { label: '客户端库' }]}
+>
+  <section class="rounded-sm border border-[#2E3646] border-l-4 border-l-[#7CA7F8] bg-[#1A1E27] p-6">
+    <h1 class="text-2xl font-extrabold text-[#E8EDF5] sm:text-3xl">
+      2027 主流机场代理客户端配置与协议适配指南
+    </h1>
+    <p class="mt-2 text-sm text-[#B6C0D1]">
+      按操作系统平台、支持协议栈与内核分流规则整理 6 大核心客户端实操方案。
+    </p>
+  </section>
+
+  <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    {clientGuides.map((c) => (
+      <a
+        href={`/clients/${c.slug}/`}
+        class="flex flex-col justify-between rounded-sm border border-[#2E3646] bg-[#1A1E27] p-5 space-y-3 hover:border-[#7CA7F8]"
+      >
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-lg text-[#E8EDF5]">{c.name}</span>
+            <span class="rounded-sm bg-[#1B253A] px-2 py-0.5 font-mono text-[11px] text-[#7CA7F8] whitespace-nowrap">
+              {c.platforms.join(' / ')}
+            </span>
+          </div>
+          <p class="text-xs leading-relaxed text-[#B6C0D1]">{c.summary}</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 border-t border-[#2E3646] pt-3">
+          {c.supported_protocols.slice(0, 4).map((p) => (
+            <span class="rounded-sm border border-[#2E3646] bg-[#222834] px-2 py-0.5 font-mono text-[11px] text-[#7DC855] whitespace-nowrap">
+              {p}
+            </span>
+          ))}
+        </div>
+      </a>
+    ))}
+  </div>
+
+  <NeutralityStrip compact />
+</TelemetryFrame>

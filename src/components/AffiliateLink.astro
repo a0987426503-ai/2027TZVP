@@ -1,0 +1,48 @@
+---
+interface Props {
+  href: string;
+  label?: string;
+  promoCode?: string | null;
+  variant?: 'lime' | 'periwinkle' | 'outline';
+  size?: 'sm' | 'md';
+}
+
+const {
+  href,
+  label = '前往官网核验',
+  promoCode = null,
+  variant = 'lime',
+  size = 'md',
+} = Astro.props;
+
+// 严格保留原始 affiliate_url（含 #、query 参数、推广码及大小写），严禁经过 /go/ 中转
+const directHref = href.trim();
+if (!/^https?:\/\//i.test(directHref) || directHref.includes('/go/')) {
+  throw new Error(`违规推广链接格式（必须直连原始外链）: ${directHref}`);
+}
+
+const baseClass =
+  'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-sm font-semibold whitespace-nowrap transition-colors';
+const sizeClass = size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-xs sm:text-sm';
+const variantClass =
+  variant === 'lime'
+    ? 'bg-[#7DC855] text-[#0D150A] hover:bg-[#68B242]'
+    : variant === 'periwinkle'
+      ? 'bg-[#7CA7F8] text-[#0B1220] hover:bg-[#6795ED]'
+      : 'border border-[#434F66] bg-[#222834] text-[#E8EDF5] hover:border-[#7DC855] hover:text-[#7DC855]';
+---
+
+<a
+  href={directHref}
+  target="_blank"
+  rel="nofollow sponsored noopener noreferrer"
+  data-affiliate-direct="true"
+  class={`${baseClass} ${sizeClass} ${variantClass}`}
+>
+  <span class="whitespace-nowrap">{label}</span>
+  {promoCode && (
+    <span class="rounded-sm bg-black/20 px-1.5 py-0.5 font-mono text-[11px] font-bold whitespace-nowrap">
+      码 {promoCode}
+    </span>
+  )}
+</a>

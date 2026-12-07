@@ -1,0 +1,87 @@
+---
+import NeutralityStrip from '../../components/NeutralityStrip.astro';
+import TelemetryFrame from '../../layouts/TelemetryFrame.astro';
+import { tariffPlans, telemetrySite } from '../../lib/catalog-store.ts';
+import { formatCny, translatePeriod } from '../../lib/format-helpers.ts';
+import { getCatalogMetrics, scoredProviders } from '../../lib/scoring-kernel.ts';
+
+const metrics = getCatalogMetrics();
+const providerNameMap = new Map(scoredProviders.map((p) => [p.provider.id, p]));
+
+const title = `2027 机场套餐价格与流量单价一览：${metrics.totalPlans} 档方案成本对比 — ${telemetrySite.site_name}`;
+const description = `2027 年 ${metrics.totalBrands} 家稳定机场共 ${metrics.totalPlans} 档月付、年付及不限时流量包价格分布与单位流量成本统计。`;
+---
+
+<TelemetryFrame
+  title={title}
+  description={description}
+  canonicalPath="/database/"
+  breadcrumbs={[{ label: '首页总览', href: '/' }, { label: '价格统计' }]}
+>
+  <section class="rounded-sm border border-[#2E3646] border-l-4 border-l-[#7CA7F8] bg-[#1A1E27] p-6 space-y-4">
+    <h1 class="text-2xl font-extrabold text-[#E8EDF5] sm:text-3xl">
+      2027 机场推荐套餐价格与流量单价统计
+    </h1>
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="rounded-sm border border-[#2E3646] bg-[#222834] p-3">
+        <div class="text-xs text-[#8592A8] whitespace-nowrap">收录服务商</div>
+        <div class="mt-1 font-mono text-xl font-bold text-[#E8EDF5]">{metrics.totalBrands} 家</div>
+      </div>
+      <div class="rounded-sm border border-[#2E3646] bg-[#222834] p-3">
+        <div class="text-xs text-[#8592A8] whitespace-nowrap">公开套餐总数</div>
+        <div class="mt-1 font-mono text-xl font-bold text-[#7DC855]">{metrics.totalPlans} 档</div>
+      </div>
+      <div class="rounded-sm border border-[#2E3646] bg-[#222834] p-3">
+        <div class="text-xs text-[#8592A8] whitespace-nowrap">月付起步中位数</div>
+        <div class="mt-1 font-mono text-xl font-bold text-[#7CA7F8]">{formatCny(metrics.medianMonthlyPrice)}</div>
+      </div>
+      <div class="rounded-sm border border-[#2E3646] bg-[#222834] p-3">
+        <div class="text-xs text-[#8592A8] whitespace-nowrap">最低月付门槛</div>
+        <div class="mt-1 font-mono text-xl font-bold text-[#E8EDF5]">{formatCny(metrics.minMonthlyPrice)}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rounded-sm border border-[#2E3646] bg-[#1A1E27] p-5 sm:p-6 space-y-3">
+    <h2 class="text-lg font-extrabold text-[#E8EDF5]">2027 在售 {tariffPlans.length} 档套餐价格对照表</h2>
+    <div class="telemetry-scroll-x rounded-sm border border-[#2E3646]">
+      <table class="min-w-full border-collapse text-left text-xs sm:text-sm">
+        <thead class="bg-[#222834] text-[#E8EDF5]">
+          <tr>
+            <th class="border-b border-[#2E3646] px-4 py-2.5 font-semibold whitespace-nowrap">服务商</th>
+            <th class="border-b border-[#2E3646] px-4 py-2.5 font-semibold whitespace-nowrap">套餐名</th>
+            <th class="border-b border-[#2E3646] px-4 py-2.5 font-semibold whitespace-nowrap">周期</th>
+            <th class="border-b border-[#2E3646] px-4 py-2.5 font-semibold whitespace-nowrap">标价</th>
+            <th class="border-b border-[#2E3646] px-4 py-2.5 font-semibold whitespace-nowrap">配额</th>
+            <th class="border-b border-[#2E3646] px-4 py-2.5 font-semibold whitespace-nowrap">备注</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#2E3646]">
+          {tariffPlans.map((plan) => {
+            const owner = providerNameMap.get(plan.brand_id);
+            return (
+              <tr class="hover:bg-[#222834]/60">
+                <td class="px-4 py-2 font-bold text-[#E8EDF5] whitespace-nowrap">
+                  {owner ? (
+                    <a href={`/reviews/${owner.provider.slug}/`} class="hover:text-[#7DC855]">
+                      #{owner.effectiveRank} {owner.provider.name}
+                    </a>
+                  ) : (
+                    plan.brand_id
+                  )}
+                </td>
+                <td class="px-4 py-2 text-[#B6C0D1] whitespace-nowrap">{plan.name}</td>
+                <td class="px-4 py-2 text-[#7CA7F8] whitespace-nowrap">{translatePeriod(plan.period)}</td>
+                <td class="px-4 py-2 font-mono text-[#7DC855] tabular-nums whitespace-nowrap">{formatCny(plan.price)}</td>
+                <td class="px-4 py-2 font-mono text-[#E8EDF5] whitespace-nowrap">{plan.data_gb ? `${plan.data_gb} GB` : '以官网为准'}</td>
+                <td class="px-4 py-2 text-[#8592A8]">{plan.note || '标准档位'}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <NeutralityStrip compact />
+</TelemetryFrame>

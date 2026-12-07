@@ -1,0 +1,249 @@
+---
+import '../styles/carbon-telemetry.css';
+import { telemetrySite } from '../lib/catalog-store.ts';
+import { resolveRootOrigin } from '../lib/domain-hub.ts';
+import { buildAbsoluteApexUrl } from '../lib/xml-feed-builder.ts';
+import MetaSchemaInjector from '../components/MetaSchemaInjector.astro';
+
+interface CrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface AnchorShortcut {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  breadcrumbs?: CrumbItem[];
+  anchorLinks?: AnchorShortcut[];
+  schemas?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  breadcrumbs = [],
+  anchorLinks = [],
+  schemas = [],
+} = Astro.props;
+
+const rootOrigin = resolveRootOrigin();
+const canonicalUrl = buildAbsoluteApexUrl(canonicalPath);
+const feedUrl = buildAbsoluteApexUrl('/feed.xml');
+
+const primaryCommandNav = [
+  { label: telemetrySite.telemetry_meta.nav_home_label, href: '/' },
+  { label: '协议榜单', href: '/ranking/' },
+  { label: '机场评测', href: '/providers/' },
+  { label: '1v1对比', href: '/compare/' },
+  { label: '稳健梯队', href: '/tier-list/' },
+  { label: '场景选型', href: '/recommend/' },
+];
+
+const secondaryUtilityNav = [
+  { label: '价格统计', href: '/database/' },
+  { label: '客户端库', href: '/clients/' },
+  { label: '选型指南', href: '/guides/' },
+  { label: '排障手册', href: '/issues/' },
+  { label: '站内检索', href: '/search/' },
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="application/rss+xml" title={`${telemetrySite.site_name} RSS`} href={feedUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={telemetrySite.site_name} />
+    <MetaSchemaInjector
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      schemas={schemas}
+    />
+  </head>
+  <body class="bg-[#12151B] text-[#E8EDF5]">
+    <!-- Top Non-Sticky Utility Status Bar -->
+    <div class="border-b border-[#2E3646] bg-[#161A22] text-xs text-[#8592A8]">
+      <div class="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-2 px-4 py-1.5 sm:px-6">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="inline-flex items-center gap-1.5 font-mono text-[#7DC855] whitespace-nowrap">
+            <span class="h-2 w-2 rounded-xs bg-[#7DC855]" aria-hidden="true"></span>
+            {telemetrySite.default_year} {telemetrySite.telemetry_meta.status_badge}
+          </span>
+          <span class="font-mono whitespace-nowrap">主域锚点 {telemetrySite.domain}</span>
+          <span class="font-mono whitespace-nowrap">基线更新 {telemetrySite.data_updated_at}</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="/methodology/" class="hover:text-[#E8EDF5] whitespace-nowrap">评分方法论</a>
+          <a href="/changelog/" class="hover:text-[#E8EDF5] whitespace-nowrap">更新日志</a>
+          <a href="/about/" class="hover:text-[#E8EDF5] whitespace-nowrap">关于本站</a>
+          <a href="/disclaimer/" class="hover:text-[#E8EDF5] whitespace-nowrap">合规声明</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Dual-Cluster Command Header (Always Exposes 首页总览) -->
+    <header class="sticky top-0 z-40 border-b border-[#2E3646] bg-[#12151B]/95 backdrop-blur">
+      <div class="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a
+            href="/"
+            class="inline-flex shrink-0 items-center gap-2 rounded-sm border border-[#434F66] bg-[#1A1E27] px-3 py-1.5 text-sm font-extrabold tracking-tight text-[#E8EDF5] whitespace-nowrap hover:border-[#7DC855]"
+          >
+            <span class="inline-block h-2.5 w-2.5 rounded-xs bg-[#7DC855]" aria-hidden="true"></span>
+            <span class="whitespace-nowrap">{telemetrySite.site_name}</span>
+          </a>
+
+          <nav aria-label="核心功能导航" class="flex flex-wrap items-center gap-1.5">
+            {primaryCommandNav.map((item) => {
+              const isHome = item.href === '/';
+              const active = isHome ? canonicalPath === '/' : canonicalPath.startsWith(item.href);
+              return (
+                <a
+                  href={item.href}
+                  class={`inline-flex shrink-0 items-center rounded-sm px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                    active
+                      ? 'bg-[#7DC855] text-[#0D150A]'
+                      : 'border border-[#2E3646] bg-[#1A1E27] text-[#B6C0D1] hover:border-[#7DC855] hover:text-[#E8EDF5]'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+
+        <nav aria-label="资料库与工具导航" class="flex flex-wrap items-center gap-1.5">
+          {secondaryUtilityNav.map((item) => {
+            const active = canonicalPath.startsWith(item.href);
+            return (
+              <a
+                href={item.href}
+                class={`inline-flex shrink-0 items-center rounded-sm px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                  active
+                    ? 'bg-[#7CA7F8] text-[#0B1220] font-bold'
+                    : 'border border-[#2E3646] bg-[#161A22] text-[#B6C0D1] hover:border-[#7CA7F8] hover:text-[#7CA7F8]'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-[1380px] flex-1 space-y-8 px-4 py-6 sm:px-6 sm:py-8">
+      {(breadcrumbs.length > 0 || anchorLinks.length > 0) && (
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-[#2E3646] bg-[#1A1E27] px-4 py-2.5 text-xs">
+          {breadcrumbs.length > 0 ? (
+            <nav aria-label="面包屑导航" class="flex flex-wrap items-center gap-2 text-[#8592A8]">
+              {breadcrumbs.map((crumb, idx) => (
+                <>
+                  {idx > 0 && <span aria-hidden="true">/</span>}
+                  {crumb.href ? (
+                    <a href={crumb.href} class="hover:text-[#7DC855] whitespace-nowrap">
+                      {crumb.label}
+                    </a>
+                  ) : (
+                    <span class="font-semibold text-[#E8EDF5] whitespace-nowrap">{crumb.label}</span>
+                  )}
+                </>
+              ))}
+            </nav>
+          ) : (
+            <span class="font-mono text-[#7DC855] whitespace-nowrap">
+              2027 机场推荐实测台 · 更新于 {telemetrySite.data_updated_at}
+            </span>
+          )}
+
+          {anchorLinks.length > 0 && (
+            <nav aria-label="本页快速跳转" class="flex flex-wrap items-center gap-1.5">
+              {anchorLinks.map((anchor) => (
+                <a
+                  href={anchor.href}
+                  class="rounded-sm border border-[#2E3646] bg-[#222834] px-2.5 py-1 text-xs text-[#B6C0D1] whitespace-nowrap hover:border-[#7DC855] hover:text-[#7DC855]"
+                >
+                  {anchor.label}
+                </a>
+              ))}
+            </nav>
+          )}
+        </div>
+      )}
+
+      <slot />
+    </main>
+
+    <footer class="mt-12 border-t border-[#2E3646] bg-[#161A22]">
+      <div class="mx-auto max-w-[1380px] space-y-6 px-4 py-8 sm:px-6">
+        <div class="grid gap-8 md:grid-cols-3">
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-xs bg-[#7DC855]" aria-hidden="true"></span>
+              <span class="text-sm font-extrabold text-[#E8EDF5] whitespace-nowrap">
+                {telemetrySite.site_name}
+              </span>
+              <span class="rounded-sm border border-[#2E3646] bg-[#222834] px-1.5 py-0.5 font-mono text-[10px] text-[#7DC855] whitespace-nowrap">
+                {telemetrySite.default_year}
+              </span>
+            </div>
+            <p class="text-xs leading-relaxed text-[#8592A8]">
+              {telemetrySite.site_tagline}
+            </p>
+            <p class="font-mono text-[11px] text-[#8592A8]">
+              主站源址：{rootOrigin} · 数据基准：{telemetrySite.data_updated_at}
+            </p>
+          </div>
+
+          <div class="space-y-2">
+            <div class="font-mono text-xs font-bold text-[#E8EDF5] whitespace-nowrap">
+              核心推荐与评测专栏
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="/" class="rounded-sm border border-[#2E3646] bg-[#1A1E27] px-2.5 py-1 text-[#B6C0D1] whitespace-nowrap hover:border-[#7DC855] hover:text-[#7DC855]">首页总览</a>
+              <a href="/ranking/" class="rounded-sm border border-[#2E3646] bg-[#1A1E27] px-2.5 py-1 text-[#B6C0D1] whitespace-nowrap hover:border-[#7DC855] hover:text-[#7DC855]">机场推荐榜</a>
+              <a href="/providers/" class="rounded-sm border border-[#2E3646] bg-[#1A1E27] px-2.5 py-1 text-[#B6C0D1] whitespace-nowrap hover:border-[#7DC855] hover:text-[#7DC855]">机场评测</a>
+              <a href="/compare/" class="rounded-sm border border-[#2E3646] bg-[#1A1E27] px-2.5 py-1 text-[#B6C0D1] whitespace-nowrap hover:border-[#7DC855] hover:text-[#7DC855]">1v1对比</a>
+              <a href="/tier-list/" class="rounded-sm border border-[#2E3646] bg-[#1A1E27] px-2.5 py-1 text-[#B6C0D1] whitespace-nowrap hover:border-[#7DC855] hover:text-[#7DC855]">稳健梯队</a>
+              <a href="/recommend/" class="rounded-sm border border-[#2E3646] bg-[#1A1E27] px-2.5 py-1 text-[#B6C0D1] whitespace-nowrap hover:border-[#7DC855] hover:text-[#7DC855]">场景选型</a>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="font-mono text-xs font-bold text-[#E8EDF5] whitespace-nowrap">
+              索引规范与数据源
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="/database/" class="rounded-sm border border-[#2E3646] bg-[#1A1E27] px-2.5 py-1 text-[#B6C0D1] whitespace-nowrap hover:border-[#7CA7F8] hover:text-[#7CA7F8]">套餐价格库</a>
+              <a href="/methodology/" class="rounded-sm border border-[#2E3646] bg-[#1A1E27] px-2.5 py-1 text-[#B6C0D1] whitespace-nowrap hover:border-[#7CA7F8] hover:text-[#7CA7F8]">评测标准</a>
+              <a href="/sitemap.xml" class="rounded-sm border border-[#2E3646] bg-[#1A1E27] px-2.5 py-1 font-mono text-[#B6C0D1] whitespace-nowrap hover:border-[#7CA7F8] hover:text-[#7CA7F8]">sitemap.xml</a>
+              <a href="/feed.xml" class="rounded-sm border border-[#2E3646] bg-[#1A1E27] px-2.5 py-1 font-mono text-[#B6C0D1] whitespace-nowrap hover:border-[#7CA7F8] hover:text-[#7CA7F8]">feed.xml</a>
+              <a href="/robots.txt" class="rounded-sm border border-[#2E3646] bg-[#1A1E27] px-2.5 py-1 font-mono text-[#B6C0D1] whitespace-nowrap hover:border-[#7CA7F8] hover:text-[#7CA7F8]">robots.txt</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-t border-[#2E3646] pt-4 text-xs text-[#8592A8]">
+          {telemetrySite.disclosure.footer_disclaimer}
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,100 @@
+---
+import BenchmarkLeadPanel from '../../components/BenchmarkLeadPanel.astro';
+import NeutralityStrip from '../../components/NeutralityStrip.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import TelemetryFrame from '../../layouts/TelemetryFrame.astro';
+import { telemetrySite } from '../../lib/catalog-store.ts';
+import { formatCny, formatPerGb } from '../../lib/format-helpers.ts';
+import { anchorLeader, buildLeaderboardTabs } from '../../lib/scoring-kernel.ts';
+
+const boards = buildLeaderboardTabs();
+const title = `2027 机场推荐排行榜：稳定高速、便宜月付与 IEPL 专线六维榜单 — ${telemetrySite.site_name}`;
+const description =
+  '2027 机场推荐六大维度完整排行榜：综合推荐榜、便宜月付榜、单 GB 流量性价比榜、IEPL 专线机场榜、现代协议榜与年付省钱榜。';
+const anchorLinks = boards.map((b) => ({ label: b.label, href: `#board-${b.key}` }));
+---
+
+<TelemetryFrame
+  title={title}
+  description={description}
+  canonicalPath="/ranking/"
+  breadcrumbs={[{ label: '首页总览', href: '/' }, { label: '机场推荐榜' }]}
+  anchorLinks={anchorLinks}
+>
+  <section class="rounded-sm border border-[#2E3646] border-l-4 border-l-[#7DC855] bg-[#1A1E27] p-6">
+    <span class="rounded-sm bg-[#1A2917] px-2.5 py-0.5 font-mono text-xs font-bold text-[#7DC855] whitespace-nowrap">
+      2027 机场推荐六维榜 · 更新于 {telemetrySite.data_updated_at}
+    </span>
+    <h1 class="mt-2.5 text-2xl font-extrabold text-[#E8EDF5] sm:text-3xl">
+      2027 机场推荐六维排行榜：稳定专线与高性价比节点总评
+    </h1>
+    <p class="mt-2 text-sm text-[#B6C0D1]">
+      按专线架构、月付门槛、单位流量成本、协议覆盖与年付周期拆分为六组独立榜单，全部数据源自单源静算内核。
+    </p>
+  </section>
+
+  <BenchmarkLeadPanel leader={anchorLeader} />
+
+  <div class="space-y-6">
+    {boards.map((board) => (
+      <section
+        id={`board-${board.key}`}
+        class="scroll-mt-20 rounded-sm border border-[#2E3646] bg-[#1A1E27] p-5 sm:p-6 space-y-3"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-[#E8EDF5] sm:text-xl">{board.label}</h2>
+            <p class="mt-0.5 text-xs text-[#8592A8]">{board.caption}</p>
+          </div>
+          <span class="rounded-sm border border-[#2E3646] bg-[#222834] px-2.5 py-1 font-mono text-xs text-[#7CA7F8] whitespace-nowrap">
+            TOP {board.items.length}
+          </span>
+        </div>
+
+        <div class="telemetry-scroll-x rounded-sm border border-[#2E3646]">
+          <table class="min-w-full border-collapse text-left text-xs sm:text-sm">
+            <thead class="bg-[#222834] text-[#E8EDF5]">
+              <tr>
+                <th class="border-b border-[#2E3646] px-4 py-2.5 font-semibold whitespace-nowrap">总排位</th>
+                <th class="border-b border-[#2E3646] px-4 py-2.5 font-semibold whitespace-nowrap">服务商</th>
+                <th class="border-b border-[#2E3646] px-4 py-2.5 font-semibold whitespace-nowrap">传输底座</th>
+                <th class="border-b border-[#2E3646] px-4 py-2.5 font-semibold whitespace-nowrap">协议</th>
+                <th class="border-b border-[#2E3646] px-4 py-2.5 font-semibold whitespace-nowrap">月付起步</th>
+                <th class="border-b border-[#2E3646] px-4 py-2.5 font-semibold whitespace-nowrap">单GB单价</th>
+                <th class="border-b border-[#2E3646] px-4 py-2.5 font-semibold whitespace-nowrap">综合分</th>
+                <th class="border-b border-[#2E3646] px-4 py-2.5 font-semibold whitespace-nowrap">直达</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#2E3646]">
+              {board.items.map((item, rowIdx) => (
+                <tr class="hover:bg-[#222834]/60">
+                  <td class="px-4 py-2.5 font-mono font-bold text-[#7DC855] whitespace-nowrap">
+                    #{rowIdx + 1}
+                    {rowIdx + 1 !== item.effectiveRank && (
+                      <span class="ml-1 text-[11px] font-normal text-[#8592A8]">(总#{item.effectiveRank})</span>
+                    )}
+                  </td>
+                  <td class="px-4 py-2.5 font-bold text-[#E8EDF5] whitespace-nowrap">
+                    <a href={`/reviews/${item.provider.slug}/`} class="hover:text-[#7DC855]">
+                      {item.provider.name}
+                    </a>
+                  </td>
+                  <td class="px-4 py-2.5 text-[#B6C0D1] whitespace-nowrap">{item.lineLabel}</td>
+                  <td class="px-4 py-2.5 font-mono text-[#7CA7F8] whitespace-nowrap">{item.provider.protocols.join(' / ')}</td>
+                  <td class="px-4 py-2.5 font-mono text-[#E8EDF5] tabular-nums whitespace-nowrap">{formatCny(item.effectiveMonthlyPrice)}</td>
+                  <td class="px-4 py-2.5 font-mono text-[#7DC855] tabular-nums whitespace-nowrap">{formatPerGb(item.effectiveUnitCostPerGb)}</td>
+                  <td class="px-4 py-2.5 font-mono font-bold text-[#E8EDF5] tabular-nums whitespace-nowrap">{item.scoreTotal}</td>
+                  <td class="px-4 py-2.5 whitespace-nowrap">
+                    <AffiliateLink href={item.provider.affiliate_url} label="官网" promoCode={item.provider.promo_code} size="sm" variant={rowIdx === 0 ? 'lime' : 'outline'} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <NeutralityStrip />
+</TelemetryFrame>
